@@ -20,7 +20,7 @@ export const toggleFavorite = createServerFn({ method: 'POST' })
     const existing = await db.query.favorite.findFirst({
       where: and(
         eq(favorite.userId, userId),
-        eq(favorite.listingId, listingId)
+        eq(favorite.listingId, listingId),
       ),
     })
 
@@ -45,7 +45,7 @@ export const submitInquiry = createServerFn({ method: 'POST' })
       email: string
       phone?: string
       message: string
-    }) => data
+    }) => data,
   )
   .handler(async ({ data }) => {
     await db.insert(inquiry).values({

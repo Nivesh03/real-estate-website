@@ -1,11 +1,11 @@
 import {
   boolean,
+  doublePrecision,
+  integer,
+  pgEnum,
   pgTable,
   text,
   timestamp,
-  integer,
-  doublePrecision,
-  pgEnum,
 } from 'drizzle-orm/pg-core'
 
 // User Roles

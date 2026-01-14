@@ -10,7 +10,7 @@ export const getListingsGeoJson = createServerFn({ method: 'GET' })
       maxLat?: number
       minLng?: number
       maxLng?: number
-    }) => d
+    }) => d,
   )
   .handler(async ({ data }) => {
     const { minLat, maxLat, minLng, maxLng } = data

@@ -1,8 +1,9 @@
+/* Luxury Real Estate Design Tokens */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@100..900&display=swap');
+
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Luxury Real Estate Design Tokens */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Outfit:wght@100..900&display=swap');
 
 @custom-variant dark (&:is(.dark *));
 
@@ -63,7 +64,7 @@
 
 @layer base {
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply font-sans antialiased;
     background-image:
       radial-gradient(circle at top right, oklch(0.18 0.04 260), transparent),
       radial-gradient(circle at bottom left, oklch(0.15 0.03 260), transparent);
