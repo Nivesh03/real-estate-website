@@ -8,6 +8,7 @@ import {
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { Menu, User, PhoneCall } from 'lucide-react'
+import 'maplibre-gl/dist/maplibre-gl.css'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 

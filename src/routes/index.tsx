@@ -1,13 +1,13 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import {
-  Search,
-  Map as MapIcon,
-  ChevronRight,
-  Play,
-  Star,
   Building2,
-  Users2,
+  ChevronRight,
+  Map as MapIcon,
+  Play,
+  Search,
+  Star,
   Trophy,
+  Users2,
 } from 'lucide-react'
 import { PropertyCard } from '@/components/PropertyCard'
 import { getListingsGeoJson } from '@/services/listing'
@@ -45,7 +45,7 @@ function LandingPage() {
             alt="Luxury Philadelphia Property"
           />
           {/* Extremely robust overlays for text legibility */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/60" />
+          <div className="absolute inset-0 bg-linear-to-t from-black via-black/40 to-black/60" />
           <div className="absolute inset-0 bg-black/40" />
         </div>
 
@@ -75,7 +75,7 @@ function LandingPage() {
               />
             </div>
             <Link
-              to="/" // Map page link later
+              to="/listings"
               className="premium-button flex items-center justify-center gap-2 group"
             >
               <MapIcon className="w-4 h-4" />
@@ -134,7 +134,7 @@ function LandingPage() {
             </h3>
           </div>
           <Link
-            to="/"
+            to="/listings"
             className="text-white font-black hover:text-gold transition-colors flex items-center gap-3 group border-b-2 border-gold pb-2 text-lg shadow-sm"
           >
             View All Listings
@@ -289,7 +289,7 @@ function LandingPage() {
       </section>
 
       {/* Footer / Final CTA */}
-      <footer className="py-32 border-t border-white/20 mt-32 bg-black/20">
+      <footer className="py-32 border-t border-white/10 mt-32 bg-black/20">
         <div className="container mx-auto px-6 grid grid-cols-1 md:grid-cols-12 gap-20">
           <div className="md:col-span-5 space-y-8">
             <h2 className="text-3xl font-display font-black text-white">
@@ -304,7 +304,7 @@ function LandingPage() {
               {[1, 2, 3, 4].map((i) => (
                 <div
                   key={i}
-                  className="w-12 h-12 rounded-full bg-white/5 border border-white/20 hover:border-gold hover:text-gold transition-all flex items-center justify-center cursor-pointer shadow-lg"
+                  className="w-12 h-12 rounded-full bg-white/5 border border-white/10 hover:border-gold hover:text-gold transition-all flex items-center justify-center cursor-pointer shadow-lg"
                 >
                   <Play className="w-5 h-5 fill-current" />
                 </div>
