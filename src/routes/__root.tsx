@@ -122,6 +122,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 ) : (
                   <Link
                     to="/login"
+                    search={{ redirect: undefined }}
                     className="p-2 text-white/60 hover:text-gold transition-colors"
                   >
                     <User className="w-5 h-5" />

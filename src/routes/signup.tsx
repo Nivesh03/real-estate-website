@@ -1,4 +1,9 @@
-import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
+import {
+  Link,
+  createFileRoute,
+  redirect,
+  useNavigate,
+} from '@tanstack/react-router'
 import {
   ArrowRight,
   ChevronLeft,
@@ -25,11 +30,23 @@ const signupSchema = z.object({
 type SignupFormValues = z.infer<typeof signupSchema>
 
 export const Route = createFileRoute('/signup')({
+  validateSearch: (search: Record<string, unknown>) => {
+    return {
+      redirect: (search.redirect as string) || undefined,
+    } as { redirect?: string }
+  },
+  beforeLoad: async () => {
+    const { data: session } = await authClient.getSession()
+    if (session) {
+      throw redirect({ to: '/dashboard' })
+    }
+  },
   component: SignupPage,
 })
 
 function SignupPage() {
   const navigate = useNavigate()
+  const { redirect: redirectUrl } = Route.useSearch()
   const [isLoading, setIsLoading] = useState(false)
 
   const {
@@ -47,7 +64,6 @@ function SignupPage() {
         email: data.email,
         password: data.password,
         name: data.name,
-        callbackURL: '/dashboard',
       },
       {
         onRequest: () => setIsLoading(true),
@@ -57,7 +73,11 @@ function SignupPage() {
         },
         onSuccess: () => {
           toast.success('Membership approved. Welcome to Gravity.')
-          navigate({ to: '/dashboard' })
+          if (redirectUrl && !redirectUrl.includes('/signup')) {
+            window.location.href = redirectUrl
+          } else {
+            navigate({ to: '/dashboard' })
+          }
         },
       },
     )
@@ -69,7 +89,10 @@ function SignupPage() {
   const handleGithubLogin = async () => {
     await authClient.signIn.social({
       provider: 'github',
-      callbackURL: '/dashboard',
+      callbackURL:
+        redirectUrl && !redirectUrl.includes('/signup')
+          ? redirectUrl
+          : '/dashboard',
     })
   }
 
@@ -222,7 +245,11 @@ function SignupPage() {
 
             <p className="text-center text-white/40 text-sm font-bold">
               Already a member?{' '}
-              <Link to="/login" className="text-gold hover:underline">
+              <Link
+                to="/login"
+                search={{ redirect: redirectUrl }}
+                className="text-gold hover:underline"
+              >
                 Sign in instead
               </Link>
             </p>
