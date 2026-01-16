@@ -16,14 +16,16 @@ This repository is a modern full-stack web application built with **TanStack Sta
 - `bun --bun run format`: Run Prettier formatting check
 - `bun --bun run check`: Run Prettier and ESLint fix (Recommended before committing)
 - `bun --bun run test`: Run all tests with Vitest
-- `bun vitest run <path/to/test>`: Run a specific test file
+- `bun --bun run test <path/to/test>`: Run a specific test file
 
 ### Database (Drizzle)
 
 - `bun run db:generate`: Generate migration files
 - `bun run db:migrate`: Run migrations
 - `bun run db:push`: Push schema changes directly to the DB (development)
+- `bun run db:pull`: Pull schema from DB (development)
 - `bun run db:studio`: Open Drizzle Studio UI
+- `bun run db:seed`: Seed the database with initial data
 
 ### UI Components (Shadcn)
 
@@ -107,7 +109,7 @@ This repository is a modern full-stack web application built with **TanStack Sta
 ### Formatting & Linting
 
 - **Rules**: Defined in `eslint.config.js` and `prettier.config.js`.
-- **Prettier Settings**:
+- **Prettier Settings**: `semi: false`, `singleQuote: true`, `trailingComma: 'all'`
 - Run `bun run check` after every significant change to ensure linting and formatting pass.
 - Run `bun run test` to verify that changes haven't introduced regressions.
 - If database changes are made, run `bun run db:generate` and `bun run db:migrate`.

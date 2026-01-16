@@ -1,6 +1,5 @@
 import {
   HeadContent,
-  Outlet,
   Scripts,
   createRootRouteWithContext,
   Link,
@@ -103,9 +102,12 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                   <span className="text-sm font-bold">Contact Us</span>
                 </button>
                 <div className="w-px h-8 bg-white/10 hidden md:block" />
-                <button className="p-2 text-white/60 hover:text-gold transition-colors">
+                <Link
+                  to="/login"
+                  className="p-2 text-white/60 hover:text-gold transition-colors"
+                >
                   <User className="w-5 h-5" />
-                </button>
+                </Link>
                 <button className="md:hidden p-2 text-white">
                   <Menu className="w-6 h-6" />
                 </button>
