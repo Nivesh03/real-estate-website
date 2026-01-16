@@ -76,8 +76,8 @@ export const getListingById = createServerFn({ method: 'GET' })
     const result = await db.query.listing.findFirst({
       where: eq(listing.id, id),
       with: {
-        listingImage: true,
-        agentId: true,
+        images: true,
+        agent: true,
       },
     })
     return result

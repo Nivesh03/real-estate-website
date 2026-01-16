@@ -96,7 +96,8 @@ export function PropertyCard({
         </div>
 
         <Link
-          to={`/listings/${id}`}
+          to="/listings/$id"
+          params={{ id }}
           className="flex items-center justify-center w-full py-3 bg-white/10 hover:bg-gold hover:text-charcoal rounded-xl transition-all duration-300 group/btn"
         >
           <span className="font-semibold mr-2">View Details</span>

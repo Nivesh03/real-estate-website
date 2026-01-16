@@ -130,10 +130,6 @@ export function ListingMap({
       const el = document.createElement('div')
       el.className = 'price-marker'
       el.innerHTML = `<span>$${(price / 1000).toFixed(0)}k</span>`
-      el.addEventListener('click', (e) => {
-        e.stopPropagation()
-        onMarkerClick?.(id)
-      })
 
       try {
         const marker = new maplibregl.Marker({ element: el })
@@ -149,6 +145,11 @@ export function ListingMap({
               `),
           )
           .addTo(mapInstance)
+
+        // Add click listener to marker for external logic if needed
+        el.addEventListener('click', () => {
+          onMarkerClick?.(id)
+        })
 
         markers.current.push(marker)
       } catch (e) {

@@ -7,6 +7,7 @@ import {
   text,
   timestamp,
 } from 'drizzle-orm/pg-core'
+import { relations } from 'drizzle-orm'
 
 // User Roles
 export const roleEnum = pgEnum('role', ['buyer', 'agent', 'admin'])
@@ -22,6 +23,13 @@ export const user = pgTable('user', {
   updatedAt: timestamp('updated_at').notNull(),
   role: roleEnum('role').default('buyer').notNull(),
 })
+
+export const userRelations = relations(user, ({ many }) => ({
+  listings: many(listing),
+  sessions: many(session),
+  accounts: many(account),
+  favorites: many(favorite),
+}))
 
 export const session = pgTable('session', {
   id: text('id').primaryKey(),
@@ -92,6 +100,16 @@ export const listing = pgTable('listing', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 })
 
+export const listingRelations = relations(listing, ({ one, many }) => ({
+  agent: one(user, {
+    fields: [listing.agentId],
+    references: [user.id],
+  }),
+  images: many(listingImage),
+  favorites: many(favorite),
+  inquiries: many(inquiry),
+}))
+
 export const listingImage = pgTable('listing_image', {
   id: text('id').primaryKey(),
   listingId: text('listing_id')
@@ -100,6 +118,13 @@ export const listingImage = pgTable('listing_image', {
   url: text('url').notNull(),
   order: integer('order').default(0).notNull(),
 })
+
+export const listingImageRelations = relations(listingImage, ({ one }) => ({
+  listing: one(listing, {
+    fields: [listingImage.listingId],
+    references: [listing.id],
+  }),
+}))
 
 export const favorite = pgTable('favorite', {
   id: text('id').primaryKey(),
@@ -112,6 +137,17 @@ export const favorite = pgTable('favorite', {
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
 
+export const favoriteRelations = relations(favorite, ({ one }) => ({
+  user: one(user, {
+    fields: [favorite.userId],
+    references: [user.id],
+  }),
+  listing: one(listing, {
+    fields: [favorite.listingId],
+    references: [listing.id],
+  }),
+}))
+
 export const inquiry = pgTable('inquiry', {
   id: text('id').primaryKey(),
   listingId: text('listing_id')
@@ -123,3 +159,10 @@ export const inquiry = pgTable('inquiry', {
   message: text('message').notNull(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
 })
+
+export const inquiryRelations = relations(inquiry, ({ one }) => ({
+  listing: one(listing, {
+    fields: [inquiry.listingId],
+    references: [listing.id],
+  }),
+}))
