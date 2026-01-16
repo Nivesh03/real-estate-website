@@ -15,17 +15,11 @@ import {
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import * as z from 'zod'
 import { toast } from 'sonner'
-import { useState } from 'react'
+import type { LoginFormValues } from '@/types/schemas'
 import { authClient } from '@/lib/auth-client'
-
-const loginSchema = z.object({
-  email: z.email('Please enter a valid luxury email address'),
-  password: z.string().min(8, 'Security requires at least 8 characters'),
-})
-
-type LoginFormValues = z.infer<typeof loginSchema>
+import { loginSchema } from '@/types/schemas'
+import { useSignIn } from '@/hooks/user-hooks'
 
 export const Route = createFileRoute('/login')({
   validateSearch: (search: Record<string, unknown>) => {
@@ -45,7 +39,7 @@ export const Route = createFileRoute('/login')({
 function LoginPage() {
   const navigate = useNavigate()
   const { redirect: redirectUrl } = Route.useSearch()
-  const [isLoading, setIsLoading] = useState(false)
+  const signIn = useSignIn()
 
   const {
     register,
@@ -55,32 +49,20 @@ function LoginPage() {
     resolver: zodResolver(loginSchema),
   })
 
-  const onSubmit = async (data: LoginFormValues) => {
-    setIsLoading(true)
-    const { error } = await authClient.signIn.email(
-      {
-        email: data.email,
-        password: data.password,
+  const onSubmit = (data: LoginFormValues) => {
+    signIn.mutate(data, {
+      onSuccess: () => {
+        toast.success('Welcome back to Gravity')
+        if (redirectUrl && !redirectUrl.includes('/login')) {
+          window.location.href = redirectUrl
+        } else {
+          navigate({ to: '/dashboard' })
+        }
       },
-      {
-        onRequest: () => setIsLoading(true),
-        onResponse: () => setIsLoading(false),
-        onError: (ctx) => {
-          toast.error(ctx.error.message || 'Authentication failed')
-        },
-        onSuccess: () => {
-          toast.success('Welcome back to Gravity')
-          if (redirectUrl && !redirectUrl.includes('/login')) {
-            window.location.href = redirectUrl
-          } else {
-            navigate({ to: '/dashboard' })
-          }
-        },
+      onError: (error) => {
+        toast.error(error.message || 'Authentication failed')
       },
-    )
-    if (error) {
-      setIsLoading(false)
-    }
+    })
   }
 
   const handleGithubLogin = async () => {
@@ -216,10 +198,10 @@ function LoginPage() {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={signIn.isPending}
               className="premium-button w-full flex items-center justify-center gap-2 group py-4 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? (
+              {signIn.isPending ? (
                 <Loader2 className="w-5 h-5 animate-spin text-charcoal" />
               ) : (
                 <>

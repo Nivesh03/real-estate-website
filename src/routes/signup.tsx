@@ -16,18 +16,11 @@ import {
 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import * as z from 'zod'
 import { toast } from 'sonner'
-import { useState } from 'react'
+import type { SignupFormValues } from '@/types/schemas'
 import { authClient } from '@/lib/auth-client'
-
-const signupSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.email('Please enter a valid luxury email address'),
-  password: z.string().min(8, 'Security requires at least 8 characters'),
-})
-
-type SignupFormValues = z.infer<typeof signupSchema>
+import { signupSchema } from '@/types/schemas'
+import { useSignUp } from '@/hooks/user-hooks'
 
 export const Route = createFileRoute('/signup')({
   validateSearch: (search: Record<string, unknown>) => {
@@ -47,7 +40,7 @@ export const Route = createFileRoute('/signup')({
 function SignupPage() {
   const navigate = useNavigate()
   const { redirect: redirectUrl } = Route.useSearch()
-  const [isLoading, setIsLoading] = useState(false)
+  const signUp = useSignUp()
 
   const {
     register,
@@ -57,33 +50,20 @@ function SignupPage() {
     resolver: zodResolver(signupSchema),
   })
 
-  const onSubmit = async (data: SignupFormValues) => {
-    setIsLoading(true)
-    const { error } = await authClient.signUp.email(
-      {
-        email: data.email,
-        password: data.password,
-        name: data.name,
+  const onSubmit = (data: SignupFormValues) => {
+    signUp.mutate(data, {
+      onSuccess: () => {
+        toast.success('Membership approved. Welcome to Gravity.')
+        if (redirectUrl && !redirectUrl.includes('/signup')) {
+          window.location.href = redirectUrl
+        } else {
+          navigate({ to: '/dashboard' })
+        }
       },
-      {
-        onRequest: () => setIsLoading(true),
-        onResponse: () => setIsLoading(false),
-        onError: (ctx) => {
-          toast.error(ctx.error.message || 'Signup failed')
-        },
-        onSuccess: () => {
-          toast.success('Membership approved. Welcome to Gravity.')
-          if (redirectUrl && !redirectUrl.includes('/signup')) {
-            window.location.href = redirectUrl
-          } else {
-            navigate({ to: '/dashboard' })
-          }
-        },
+      onError: (error) => {
+        toast.error(error.message || 'Signup failed')
       },
-    )
-    if (error) {
-      setIsLoading(false)
-    }
+    })
   }
 
   const handleGithubLogin = async () => {
@@ -230,10 +210,10 @@ function SignupPage() {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={signUp.isPending}
               className="premium-button w-full flex items-center justify-center gap-2 group py-4 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isLoading ? (
+              {signUp.isPending ? (
                 <Loader2 className="w-5 h-5 animate-spin text-charcoal" />
               ) : (
                 <>
