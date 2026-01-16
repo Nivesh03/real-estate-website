@@ -1,8 +1,8 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
+import { and, eq } from 'drizzle-orm'
 import { db } from '@/db'
 import { favorite, inquiry } from '@/db/schema'
-import { eq, and } from 'drizzle-orm'
 import { auth } from '@/lib/auth'
 
 export const toggleFavorite = createServerFn({ method: 'POST' })

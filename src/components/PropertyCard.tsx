@@ -1,4 +1,4 @@
-import { MapPin, BedDouble, Bath, Square, ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Bath, BedDouble, MapPin, Square } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 
 interface PropertyCardProps {

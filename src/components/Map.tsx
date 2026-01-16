@@ -23,7 +23,7 @@ export function ListingMap({
 }: MapProps) {
   const mapContainer = useRef<HTMLDivElement>(null)
   const map = useRef<any>(null)
-  const markers = useRef<any[]>([])
+  const markers = useRef<Array<any>>([])
   const [isClient, setIsClient] = useState(false)
   const [mapLoaded, setMapLoaded] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -94,15 +94,14 @@ export function ListingMap({
 
     initMap()
 
+    const currentContainer = mapContainer.current
     const resizeObserver = new ResizeObserver(() => {
       if (map.current) {
         map.current.resize()
       }
     })
 
-    if (mapContainer.current) {
-      resizeObserver.observe(mapContainer.current)
-    }
+    resizeObserver.observe(currentContainer)
 
     return () => {
       resizeObserver.disconnect()

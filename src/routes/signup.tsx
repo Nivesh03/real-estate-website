@@ -1,26 +1,76 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   ArrowRight,
   ChevronLeft,
   Github,
+  Loader2,
   Lock,
   Mail,
   ShieldCheck,
   User,
 } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import * as z from 'zod'
+import { toast } from 'sonner'
 import { useState } from 'react'
+import { authClient } from '@/lib/auth-client'
+
+const signupSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters'),
+  email: z.email('Please enter a valid luxury email address'),
+  password: z.string().min(8, 'Security requires at least 8 characters'),
+})
+
+type SignupFormValues = z.infer<typeof signupSchema>
 
 export const Route = createFileRoute('/signup')({
   component: SignupPage,
 })
 
 function SignupPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [name, setName] = useState('')
-  
-  const handleSignUp = () => {
-    console.log(name, email, password)
+  const navigate = useNavigate()
+  const [isLoading, setIsLoading] = useState(false)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<SignupFormValues>({
+    resolver: zodResolver(signupSchema),
+  })
+
+  const onSubmit = async (data: SignupFormValues) => {
+    setIsLoading(true)
+    const { error } = await authClient.signUp.email(
+      {
+        email: data.email,
+        password: data.password,
+        name: data.name,
+        callbackURL: '/dashboard',
+      },
+      {
+        onRequest: () => setIsLoading(true),
+        onResponse: () => setIsLoading(false),
+        onError: (ctx) => {
+          toast.error(ctx.error.message || 'Signup failed')
+        },
+        onSuccess: () => {
+          toast.success('Membership approved. Welcome to Gravity.')
+          navigate({ to: '/dashboard' })
+        },
+      },
+    )
+    if (error) {
+      setIsLoading(false)
+    }
+  }
+
+  const handleGithubLogin = async () => {
+    await authClient.signIn.social({
+      provider: 'github',
+      callbackURL: '/dashboard',
+    })
   }
 
   return (
@@ -74,9 +124,13 @@ function SignupPage() {
             </p>
           </div>
 
-          <div className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
-              <button className="w-full py-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center gap-3 text-white font-bold hover:bg-white/10 transition-all shadow-xl group">
+              <button
+                type="button"
+                onClick={handleGithubLogin}
+                className="w-full py-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center gap-3 text-white font-bold hover:bg-white/10 transition-all shadow-xl group"
+              >
                 <Github className="w-5 h-5 text-gold transition-transform group-hover:scale-110" />
                 <span>Sign up with GitHub</span>
               </button>
@@ -97,13 +151,17 @@ function SignupPage() {
                 <div className="relative">
                   <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gold" />
                   <input
+                    {...register('name')}
                     type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
                     placeholder="Julian Thorne"
                     className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white text-sm focus:outline-none focus:border-gold/50 transition-all"
                   />
                 </div>
+                {errors.name && (
+                  <p className="text-red-400 text-[10px] font-bold uppercase tracking-wider ml-4">
+                    {errors.name.message}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -113,13 +171,17 @@ function SignupPage() {
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gold" />
                   <input
+                    {...register('email')}
                     type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="alexander@gravity.com"
                     className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white text-sm focus:outline-none focus:border-gold/50 transition-all"
                   />
                 </div>
+                {errors.email && (
+                  <p className="text-red-400 text-[10px] font-bold uppercase tracking-wider ml-4">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -129,19 +191,33 @@ function SignupPage() {
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gold" />
                   <input
+                    {...register('password')}
                     type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
                     className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white text-sm focus:outline-none focus:border-gold/50 transition-all"
                   />
                 </div>
+                {errors.password && (
+                  <p className="text-red-400 text-[10px] font-bold uppercase tracking-wider ml-4">
+                    {errors.password.message}
+                  </p>
+                )}
               </div>
             </div>
 
-            <button onClick={handleSignUp} className="premium-button w-full flex items-center justify-center gap-2 group py-4">
-              <span className="font-black">Create My Account</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="premium-button w-full flex items-center justify-center gap-2 group py-4 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isLoading ? (
+                <Loader2 className="w-5 h-5 animate-spin text-charcoal" />
+              ) : (
+                <>
+                  <span className="font-black">Create My Account</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </>
+              )}
             </button>
 
             <p className="text-center text-white/40 text-sm font-bold">
@@ -150,7 +226,7 @@ function SignupPage() {
                 Sign in instead
               </Link>
             </p>
-          </div>
+          </form>
 
           <div className="pt-8 flex items-center justify-center gap-4 opacity-30">
             <div className="flex items-center gap-2">

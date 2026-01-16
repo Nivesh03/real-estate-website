@@ -1,19 +1,21 @@
 import {
   HeadContent,
+  Link,
   Scripts,
   createRootRouteWithContext,
-  Link,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
-import { Menu, User, PhoneCall } from 'lucide-react'
+import { Menu, PhoneCall, User } from 'lucide-react'
 import 'maplibre-gl/dist/maplibre-gl.css'
+import { Toaster } from 'sonner'
 
 import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+import { authClient } from '@/lib/auth-client'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -50,12 +52,15 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const { data: session } = authClient.useSession()
+
   return (
     <html lang="en" className="dark">
       <head>
         <HeadContent />
       </head>
       <body>
+        <Toaster position="top-right" theme="dark" richColors />
         {/* Elegant Navigation Bar */}
         <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4">
           <div className="container mx-auto">
@@ -71,7 +76,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 
               <div className="hidden md:flex items-center gap-8">
                 <Link
-                  to="/"
+                  to="/listings"
                   className="text-sm font-bold uppercase tracking-widest text-white/60 hover:text-gold transition-colors"
                 >
                   Buy
@@ -102,12 +107,26 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                   <span className="text-sm font-bold">Contact Us</span>
                 </button>
                 <div className="w-px h-8 bg-white/10 hidden md:block" />
-                <Link
-                  to="/login"
-                  className="p-2 text-white/60 hover:text-gold transition-colors"
-                >
-                  <User className="w-5 h-5" />
-                </Link>
+                {session ? (
+                  <Link
+                    to="/dashboard"
+                    className="flex items-center gap-3 pl-2 pr-4 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-gold/50 transition-all group"
+                  >
+                    <div className="w-8 h-8 rounded-full bg-gold/20 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-charcoal transition-all">
+                      <User className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs font-black uppercase tracking-widest text-white/80 group-hover:text-white transition-colors">
+                      {session.user.name.split(' ')[0]}
+                    </span>
+                  </Link>
+                ) : (
+                  <Link
+                    to="/login"
+                    className="p-2 text-white/60 hover:text-gold transition-colors"
+                  >
+                    <User className="w-5 h-5" />
+                  </Link>
+                )}
                 <button className="md:hidden p-2 text-white">
                   <Menu className="w-6 h-6" />
                 </button>

@@ -1,21 +1,74 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   ArrowRight,
   ChevronLeft,
   Github,
+  Loader2,
   Lock,
   Mail,
   ShieldCheck,
 } from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import * as z from 'zod'
+import { toast } from 'sonner'
 import { useState } from 'react'
+import { authClient } from '@/lib/auth-client'
+
+const loginSchema = z.object({
+  email: z.email('Please enter a valid luxury email address'),
+  password: z.string().min(8, 'Security requires at least 8 characters'),
+})
+
+type LoginFormValues = z.infer<typeof loginSchema>
 
 export const Route = createFileRoute('/login')({
   component: LoginPage,
 })
 
 function LoginPage() {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
+  const navigate = useNavigate()
+  const [isLoading, setIsLoading] = useState(false)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+  })
+
+  const onSubmit = async (data: LoginFormValues) => {
+    setIsLoading(true)
+    const { error } = await authClient.signIn.email(
+      {
+        email: data.email,
+        password: data.password,
+        callbackURL: '/dashboard',
+      },
+      {
+        onRequest: () => setIsLoading(true),
+        onResponse: () => setIsLoading(false),
+        onError: (ctx) => {
+          toast.error(ctx.error.message || 'Authentication failed')
+        },
+        onSuccess: () => {
+          toast.success('Welcome back to Gravity')
+          navigate({ to: '/dashboard' })
+        },
+      },
+    )
+    if (error) {
+      setIsLoading(false)
+    }
+  }
+
+  const handleGithubLogin = async () => {
+    await authClient.signIn.social({
+      provider: 'github',
+      callbackURL: '/dashboard',
+    })
+  }
 
   return (
     <div className="min-h-screen bg-charcoal flex">
@@ -69,10 +122,11 @@ function LoginPage() {
             </p>
           </div>
 
-          <form className="space-y-6">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-4">
               <button
                 type="button"
+                onClick={handleGithubLogin}
                 className="w-full py-4 bg-white/5 border border-white/10 rounded-2xl flex items-center justify-center gap-3 text-white font-bold hover:bg-white/10 transition-all shadow-xl group"
               >
                 <Github className="w-5 h-5 text-gold transition-transform group-hover:scale-110" />
@@ -95,13 +149,17 @@ function LoginPage() {
                 <div className="relative">
                   <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gold" />
                   <input
+                    {...register('email')}
                     type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
                     placeholder="alexander@gravity.com"
                     className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white text-sm focus:outline-none focus:border-gold/50 transition-all"
                   />
                 </div>
+                {errors.email && (
+                  <p className="text-red-400 text-[10px] font-bold uppercase tracking-wider ml-4">
+                    {errors.email.message}
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -119,22 +177,33 @@ function LoginPage() {
                 <div className="relative">
                   <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gold" />
                   <input
+                    {...register('password')}
                     type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
                     className="w-full bg-white/5 border border-white/10 rounded-2xl py-4 pl-12 pr-4 text-white text-sm focus:outline-none focus:border-gold/50 transition-all"
                   />
                 </div>
+                {errors.password && (
+                  <p className="text-red-400 text-[10px] font-bold uppercase tracking-wider ml-4">
+                    {errors.password.message}
+                  </p>
+                )}
               </div>
             </div>
 
             <button
               type="submit"
-              className="premium-button w-full flex items-center justify-center gap-2 group py-4"
+              disabled={isLoading}
+              className="premium-button w-full flex items-center justify-center gap-2 group py-4 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <span className="font-black">Sign In to Gravity</span>
-              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              {isLoading ? (
+                <Loader2 className="w-5 h-5 animate-spin text-charcoal" />
+              ) : (
+                <>
+                  <span className="font-black">Sign In to Gravity</span>
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                </>
+              )}
             </button>
 
             <p className="text-center text-white/40 text-sm font-bold">

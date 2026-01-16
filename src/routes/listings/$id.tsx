@@ -1,22 +1,25 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
-  BedDouble,
-  Bath,
-  Square,
-  MapPin,
-  Calendar,
-  ShieldCheck,
-  Share2,
-  Heart,
-  ChevronLeft,
   ArrowRight,
-  Phone,
+  Bath,
+  BedDouble,
+  Calendar,
+  ChevronLeft,
+  Heart,
+  Loader2,
   Mail,
+  MapPin,
+  Phone,
+  Share2,
+  ShieldCheck,
+  Square,
   User,
 } from 'lucide-react'
+import { useState } from 'react'
+import { toast } from 'sonner'
 import { getListingById } from '@/services/listing'
 import { ListingMap } from '@/components/Map'
-import { useState } from 'react'
+import { authClient } from '@/lib/auth-client'
 
 export const Route = createFileRoute('/listings/$id')({
   loader: async ({ params }) => {
@@ -29,7 +32,54 @@ export const Route = createFileRoute('/listings/$id')({
 
 function PropertyDetailsPage() {
   const { listing } = Route.useLoaderData()
+  const navigate = useNavigate()
+  const { data: session } = authClient.useSession()
+
   const [activeImage, setActiveImage] = useState(0)
+  const [isFavoriting, setIsFavoriting] = useState(false)
+  const [isInquiring, setIsInquiring] = useState(false)
+
+  const handleAction = async (action: () => Promise<void> | void) => {
+    if (!session) {
+      toast.error('Membership Required', {
+        description: 'Please sign in to access exclusive features.',
+        action: {
+          label: 'Sign In',
+          onClick: () =>
+            navigate({
+              to: '/login',
+              search: { redirect: window.location.href },
+            }),
+        },
+      })
+      return
+    }
+    await action()
+  }
+
+  const toggleFavorite = () => {
+    handleAction(async () => {
+      setIsFavoriting(true)
+      // Mock API call
+      await new Promise((r) => setTimeout(r, 800))
+      setIsFavoriting(false)
+      toast.success('Added to Portfolio', {
+        description: `${listing.title} has been saved to your dashboard.`,
+      })
+    })
+  }
+
+  const sendInquiry = () => {
+    handleAction(async () => {
+      setIsInquiring(true)
+      // Mock API call
+      await new Promise((r) => setTimeout(r, 1200))
+      setIsInquiring(false)
+      toast.success('Inquiry Sent', {
+        description: 'An advisor will contact you within 24 hours.',
+      })
+    })
+  }
 
   const formattedPrice = new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -71,8 +121,16 @@ function PropertyDetailsPage() {
             <button className="w-12 h-12 rounded-full glass-card flex items-center justify-center text-white hover:text-gold transition-all">
               <Share2 className="w-5 h-5" />
             </button>
-            <button className="w-12 h-12 rounded-full glass-card flex items-center justify-center text-white hover:text-red-500 transition-all">
-              <Heart className="w-5 h-5" />
+            <button
+              onClick={toggleFavorite}
+              disabled={isFavoriting}
+              className="w-12 h-12 rounded-full glass-card flex items-center justify-center text-white hover:text-red-500 transition-all disabled:opacity-50"
+            >
+              {isFavoriting ? (
+                <Loader2 className="w-5 h-5 animate-spin" />
+              ) : (
+                <Heart className="w-5 h-5" />
+              )}
             </button>
           </div>
         </div>
@@ -294,9 +352,19 @@ function PropertyDetailsPage() {
                       className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white text-sm focus:outline-none focus:border-gold/50 min-h-[120px] resize-none"
                     />
                   </div>
-                  <button className="premium-button w-full flex items-center justify-center gap-2 group py-4">
-                    Send Inquiry
-                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                  <button
+                    onClick={sendInquiry}
+                    disabled={isInquiring}
+                    className="premium-button w-full flex items-center justify-center gap-2 group py-4 disabled:opacity-50"
+                  >
+                    {isInquiring ? (
+                      <Loader2 className="w-5 h-5 animate-spin text-charcoal" />
+                    ) : (
+                      <>
+                        Send Inquiry
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      </>
+                    )}
                   </button>
                 </div>
 

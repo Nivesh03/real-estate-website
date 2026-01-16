@@ -1,5 +1,5 @@
+import { listing, listingImage, user } from './schema'
 import { db } from './index'
-import { user, listing, listingImage } from './schema'
 
 async function seed() {
   console.log('🌱 Seeding Philadelphia Real Estate Data...')

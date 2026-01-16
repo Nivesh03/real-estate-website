@@ -75,7 +75,7 @@ function ListingsPage() {
     })
   }
 
-  const listings = geojson?.features?.map((f: any) => f.properties) || []
+  const listings = geojson.features.map((f: any) => f.properties)
 
   return (
     <div className="flex flex-col h-screen pt-24 bg-charcoal overflow-hidden">
