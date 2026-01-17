@@ -15,7 +15,6 @@ import TanStackQueryDevtools from '../integrations/tanstack-query/devtools'
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
-import { authClient } from '@/lib/auth-client'
 import { useUser } from '@/hooks/user-hooks'
 
 interface MyRouterContext {
@@ -48,13 +47,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
     ],
   }),
+  beforeLoad: async ({ context }) => {
+    const userSession = await context.queryClient.ensureQueryData(useUser())
+    return {
+      userSession,
+    }
+  },
 
   shellComponent: RootDocument,
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
-  const { data: session } = authClient.useSession()
-
+  const { userSession: session } = Route.useRouteContext()
   return (
     <html lang="en" className="dark">
       <head>

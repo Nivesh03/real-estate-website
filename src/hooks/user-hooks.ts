@@ -1,7 +1,14 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  queryOptions,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { toast } from 'sonner'
+import { getRequest } from '@tanstack/react-start/server'
 import type { LoginFormValues, SignupFormValues } from '@/types/schemas'
 import { authClient } from '@/lib/auth-client'
+import { auth } from '@/lib/auth'
+import { createServerFn } from '@tanstack/react-start'
 
 export const useSignIn = () => {
   const queryClient = useQueryClient()
@@ -56,6 +63,22 @@ export const useSignOut = () => {
     onError: (error) => {
       toast.error(error.message)
     },
+  })
+}
+
+export const getUser = createServerFn().handler(async () => {
+  const request = getRequest()
+  const userSession = await auth.api.getSession({
+    headers: request.headers,
+  })
+  return userSession
+})
+
+export const useUser = () => {
+  return queryOptions({
+    queryKey: ['user'],
+    queryFn: getUser,
+    staleTime: Infinity,
   })
 }
 

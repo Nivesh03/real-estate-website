@@ -14,15 +14,13 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react'
-import { authClient } from '@/lib/auth-client'
 import { cn } from '@/lib/utils'
 import { useAgentListings, useSavedListings } from '@/hooks/listing-hooks'
 import { useSignOut } from '@/hooks/user-hooks'
 
 export const Route = createFileRoute('/dashboard')({
-  beforeLoad: async ({ location }) => {
-    const { data: session } = await authClient.getSession()
-    if (!session) {
+  beforeLoad: ({ location, context: { userSession } }) => {
+    if (!userSession) {
       throw redirect({
         to: '/login',
         search: {
@@ -30,7 +28,7 @@ export const Route = createFileRoute('/dashboard')({
         },
       })
     }
-    return { session }
+    return { session: userSession }
   },
   component: DashboardPage,
 })
@@ -208,7 +206,7 @@ function DashboardPage() {
                                 'inline-block px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest',
                                 listing.status === 'active'
                                   ? 'bg-green-500/10 text-green-400'
-                                  : 'bg-gold/10 text-gold',
+                                  : 'bg-gold/10 text-gold'
                               )}
                             >
                               {listing.status}

@@ -27,9 +27,8 @@ export const Route = createFileRoute('/login')({
       redirect: (search.redirect as string) || undefined,
     } as { redirect?: string }
   },
-  beforeLoad: async () => {
-    const { data: session } = await authClient.getSession()
-    if (session) {
+  beforeLoad: ({ context: { userSession } }) => {
+    if (userSession) {
       throw redirect({ to: '/dashboard' })
     }
   },
