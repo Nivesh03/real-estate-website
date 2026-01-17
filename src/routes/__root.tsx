@@ -16,6 +16,7 @@ import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
 import { authClient } from '@/lib/auth-client'
+import { useUser } from '@/hooks/user-hooks'
 
 interface MyRouterContext {
   queryClient: QueryClient

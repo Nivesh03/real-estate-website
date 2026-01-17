@@ -1,14 +1,17 @@
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { and, eq } from 'drizzle-orm'
+import { z } from 'zod'
 import { db } from '@/db'
 import { favorite, inquiry } from '@/db/schema'
 import { auth } from '@/lib/auth'
+import { inquirySchema } from '@/types/schemas'
 
 export const toggleFavorite = createServerFn({ method: 'POST' })
-  .inputValidator((listingId: string) => listingId)
+  .inputValidator(z.string())
   .handler(async ({ data: listingId }) => {
     const request = getRequest()
+    // ... rest of the handler ...
 
     const session = await auth.api.getSession({ headers: request.headers })
     if (!session) {
@@ -38,15 +41,7 @@ export const toggleFavorite = createServerFn({ method: 'POST' })
   })
 
 export const submitInquiry = createServerFn({ method: 'POST' })
-  .inputValidator(
-    (data: {
-      listingId: string
-      name: string
-      email: string
-      phone?: string
-      message: string
-    }) => data,
-  )
+  .inputValidator(inquirySchema)
   .handler(async ({ data }) => {
     await db.insert(inquiry).values({
       id: crypto.randomUUID(),

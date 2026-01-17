@@ -1,21 +1,14 @@
 import { createServerFn } from '@tanstack/react-start'
+import { getRequest } from '@tanstack/react-start/server'
 import { and, eq, gte, lte } from 'drizzle-orm'
+import { z } from 'zod'
 import { db } from '@/db'
-import { listing } from '@/db/schema'
+import { favorite, listing } from '@/db/schema'
+import { auth } from '@/lib/auth'
+import { listingFilterSchema } from '@/types/schemas'
 
 export const getListingsGeoJson = createServerFn({ method: 'GET' })
-  .inputValidator(
-    (d: {
-      minLat?: number
-      maxLat?: number
-      minLng?: number
-      maxLng?: number
-      minPrice?: number
-      maxPrice?: number
-      minBeds?: number
-      minBaths?: number
-    }) => d,
-  )
+  .inputValidator(listingFilterSchema)
   .handler(async ({ data }) => {
     const {
       minLat,
@@ -71,7 +64,7 @@ export const getListingsGeoJson = createServerFn({ method: 'GET' })
   })
 
 export const getListingById = createServerFn({ method: 'GET' })
-  .inputValidator((id: string) => id)
+  .inputValidator(z.string())
   .handler(async ({ data: id }) => {
     const result = await db.query.listing.findFirst({
       where: eq(listing.id, id),
@@ -82,3 +75,41 @@ export const getListingById = createServerFn({ method: 'GET' })
     })
     return result
   })
+
+export const getSavedListings = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const request = getRequest()
+    const session = await auth.api.getSession({ headers: request.headers })
+    if (!session) throw new Error('Unauthorized')
+
+    const favorites = await db.query.favorite.findMany({
+      where: eq(favorite.userId, session.user.id),
+      with: {
+        listing: {
+          with: {
+            images: true,
+          },
+        },
+      },
+    })
+
+    return favorites.map((f) => f.listing)
+  },
+)
+
+export const getAgentListings = createServerFn({ method: 'GET' }).handler(
+  async () => {
+    const request = getRequest()
+    const session = await auth.api.getSession({ headers: request.headers })
+    if (!session || (session.user as any).role !== 'agent') {
+      throw new Error('Unauthorized')
+    }
+
+    return await db.query.listing.findMany({
+      where: eq(listing.agentId, session.user.id),
+      with: {
+        images: true,
+      },
+    })
+  },
+)

@@ -20,6 +20,7 @@ import { toast } from 'sonner'
 import { getListingById } from '@/services/listing'
 import { ListingMap } from '@/components/Map'
 import { authClient } from '@/lib/auth-client'
+import { useSubmitInquiry, useToggleFavorite } from '@/hooks/user-action-hooks'
 
 export const Route = createFileRoute('/listings/$id')({
   loader: async ({ params }) => {
@@ -34,10 +35,11 @@ function PropertyDetailsPage() {
   const { listing } = Route.useLoaderData()
   const navigate = useNavigate()
   const { data: session } = authClient.useSession()
+  const toggleFavoriteMutation = useToggleFavorite()
+  const submitInquiryMutation = useSubmitInquiry()
 
   const [activeImage, setActiveImage] = useState(0)
-  const [isFavoriting, setIsFavoriting] = useState(false)
-  const [isInquiring, setIsInquiring] = useState(false)
+  const [message, setMessage] = useState('')
 
   const handleAction = async (action: () => Promise<void> | void) => {
     if (!session) {
@@ -58,25 +60,18 @@ function PropertyDetailsPage() {
   }
 
   const toggleFavorite = () => {
-    handleAction(async () => {
-      setIsFavoriting(true)
-      // Mock API call
-      await new Promise((r) => setTimeout(r, 800))
-      setIsFavoriting(false)
-      toast.success('Added to Portfolio', {
-        description: `${listing.title} has been saved to your dashboard.`,
-      })
+    handleAction(() => {
+      toggleFavoriteMutation.mutate(listing.id)
     })
   }
 
   const sendInquiry = () => {
-    handleAction(async () => {
-      setIsInquiring(true)
-      // Mock API call
-      await new Promise((r) => setTimeout(r, 1200))
-      setIsInquiring(false)
-      toast.success('Inquiry Sent', {
-        description: 'An advisor will contact you within 24 hours.',
+    handleAction(() => {
+      submitInquiryMutation.mutate({
+        listingId: listing.id,
+        name: session?.user.name || '',
+        email: session?.user.email || '',
+        message: message || `I am interested in ${listing.title}`,
       })
     })
   }
@@ -123,10 +118,10 @@ function PropertyDetailsPage() {
             </button>
             <button
               onClick={toggleFavorite}
-              disabled={isFavoriting}
+              disabled={toggleFavoriteMutation.isPending}
               className="w-12 h-12 rounded-full glass-card flex items-center justify-center text-white hover:text-red-500 transition-all disabled:opacity-50"
             >
-              {isFavoriting ? (
+              {toggleFavoriteMutation.isPending ? (
                 <Loader2 className="w-5 h-5 animate-spin" />
               ) : (
                 <Heart className="w-5 h-5" />
@@ -348,16 +343,18 @@ function PropertyDetailsPage() {
                       Inquiry Message
                     </label>
                     <textarea
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
                       placeholder="I am interested in this property..."
                       className="w-full bg-white/5 border border-white/10 rounded-2xl p-4 text-white text-sm focus:outline-none focus:border-gold/50 min-h-[120px] resize-none"
                     />
                   </div>
                   <button
                     onClick={sendInquiry}
-                    disabled={isInquiring}
+                    disabled={submitInquiryMutation.isPending}
                     className="premium-button w-full flex items-center justify-center gap-2 group py-4 disabled:opacity-50"
                   >
-                    {isInquiring ? (
+                    {submitInquiryMutation.isPending ? (
                       <Loader2 className="w-5 h-5 animate-spin text-charcoal" />
                     ) : (
                       <>

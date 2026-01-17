@@ -14,3 +14,26 @@ export const signupSchema = z.object({
 })
 
 export type SignupFormValues = z.infer<typeof signupSchema>
+
+export const inquirySchema = z.object({
+  listingId: z.string(),
+  name: z.string().min(2, 'Name is required'),
+  email: z.string().email('Valid email is required'),
+  phone: z.string().optional(),
+  message: z.string().min(10, 'Message must be at least 10 characters'),
+})
+
+export type InquiryFormValues = z.infer<typeof inquirySchema>
+
+export const listingFilterSchema = z.object({
+  minLat: z.number().optional(),
+  maxLat: z.number().optional(),
+  minLng: z.number().optional(),
+  maxLng: z.number().optional(),
+  minPrice: z.number().optional(),
+  maxPrice: z.number().optional(),
+  minBeds: z.number().optional(),
+  minBaths: z.number().optional(),
+})
+
+export type ListingFilters = z.infer<typeof listingFilterSchema>
